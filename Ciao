@@ -1,0 +1,146 @@
+-- // David hub - brainrot edition 2026 😭🙏💀
+-- // fly + infinite jump + speed + some goofy ahh toggles
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RootPart = Character:WaitForChild("HumanoidRootPart")
+
+local flying = false
+local flySpeed = 50
+local infJump = false
+local walkspeed = 16
+local oldWalkspeed = Humanoid.WalkSpeed
+
+-- // goofy watermark (tipo david hub brainrot style)
+local function createWatermark()
+    local sg = Instance.new("ScreenGui", game.CoreGui)
+    sg.Name = "DavidHubWatermark"
+    sg.ResetOnSpawn = false
+    
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.new(0, 220, 0, 40)
+    text.Position = UDim2.new(1, -230, 0, 10)
+    text.BackgroundTransparency = 0.6
+    text.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    text.TextColor3 = Color3.fromRGB(255, 50, 100)
+    text.Font = Enum.Font.SourceSansBold
+    text.TextSize = 22
+    text.Text = "David hub 💀☠️ rizzler edition"
+    text.Parent = sg
+end
+
+-- // simple fly (WASD + space/ctrl)
+local function startFly()
+    if flying then return end
+    flying = true
+    
+    local bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+    bodyVelocity.Velocity = Vector3.new(0,0,0)
+    bodyVelocity.Parent = RootPart
+    
+    local bodyGyro = Instance.new("BodyGyro")
+    bodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+    bodyGyro.CFrame = RootPart.CFrame
+    bodyGyro.Parent = RootPart
+    
+    spawn(function()
+        while flying and RootPart and bodyVelocity and bodyGyro do
+            local cam = workspace.CurrentCamera
+            local moveDir = Vector3.new(0,0,0)
+            
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                moveDir = moveDir + cam.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                moveDir = moveDir - cam.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                moveDir = moveDir - cam.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                moveDir = moveDir + cam.CFrame.RightVector
+            end
+            
+            local upDown = 0
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then upDown = upDown + 1 end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then upDown = upDown - 1 end
+            
+            bodyVelocity.Velocity = (moveDir * flySpeed) + Vector3.new(0, upDown * flySpeed, 0)
+            bodyGyro.CFrame = cam.CFrame
+            
+            RunService.RenderStepped:Wait()
+        end
+        
+        if bodyVelocity then bodyVelocity:Destroy() end
+        if bodyGyro then bodyGyro:Destroy() end
+    end)
+end
+
+local function stopFly()
+    flying = false
+end
+
+-- // infinite jump
+UserInputService.JumpRequest:Connect(function()
+    if infJump and Humanoid then
+        Humanoid:ChangeState("Jumping")
+    end
+end)
+
+-- // toggle functions
+local toggles = {
+    ["fly"] = {func = function() if flying then stopFly() else startFly() end end, state = false},
+    ["infjump"] = {func = function() infJump = not infJump end, state = false},
+    ["speed"] = {func = function(v) Humanoid.WalkSpeed = v or 50 end},
+}
+
+-- // keybinds brainrot edition
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    
+    if input.KeyCode == Enum.KeyCode.F then
+        toggles.fly.func()
+        toggles.fly.state = not toggles.fly.state
+        StarterGui:SetCore("SendNotification", {
+            Title = "David hub",
+            Text = toggles.fly.state and "FLY ON skibidi rizz ☠️" or "fly off (sad sigma moment)",
+            Duration = 3
+        })
+    end
+    
+    if input.KeyCode == Enum.KeyCode.G then
+        toggles.infjump.func()
+        toggles.infjump.state = not toggles.infjump.state
+        StarterGui:SetCore("SendNotification", {
+            Title = "David hub",
+            Text = toggles.infjump.state and "INFINITE JUMP activated ohio rizzler" or "no more infinite jump (L)",
+            Duration = 3
+        })
+    end
+    
+    if input.KeyCode == Enum.KeyCode.LeftBracket then   -- [
+        flySpeed = math.max(20, flySpeed - 10)
+        StarterGui:SetCore("SendNotification", {Title="David hub", Text="Fly speed → "..flySpeed, Duration=2})
+    end
+    
+    if input.KeyCode == Enum.KeyCode.RightBracket then  -- ]
+        flySpeed = flySpeed + 10
+        StarterGui:SetCore("SendNotification", {Title="David hub", Text="Fly speed → "..flySpeed, Duration=2})
+    end
+end)
+
+-- // speed command example (puoi fare anche con chat se vuoi)
+toggles.speed.func(50)   -- default speed un po' più veloce
+
+-- // watermark brainrot
+createWatermark()
+
+print("David hub brainrot script caricato 🔥🙏 skibidi toilet edition")
+print("F → toggle fly | G → toggle infinite jump | [ / ] → cambia velocità fly")
